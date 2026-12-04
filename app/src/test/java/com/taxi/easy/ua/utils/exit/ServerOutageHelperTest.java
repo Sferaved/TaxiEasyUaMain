@@ -48,6 +48,15 @@ public class ServerOutageHelperTest {
     }
 
     @Test
+    public void onlineTimeout_doesNotOpenOutageScreen() {
+        assertTrue(ServerOutageHelper.isServerUnreachable(new SocketTimeoutException("timeout")));
+        assertFalse(ServerOutageHelper.isConnectionLoss(new SocketTimeoutException("timeout")));
+        assertFalse(ServerOutageHelper.shouldShowOutageScreen(new SocketTimeoutException("timeout"), true));
+        IOException wrapped = new IOException("request failed", new SocketTimeoutException("timeout"));
+        assertFalse(ServerOutageHelper.shouldShowOutageScreen(wrapped, true));
+    }
+
+    @Test
     public void ordinaryIoAndRuntime_areNotOutage() {
         assertFalse(ServerOutageHelper.isServerUnreachable(new IOException("unexpected end of stream")));
         assertFalse(ServerOutageHelper.isServerUnreachable(new RuntimeException("parse")));

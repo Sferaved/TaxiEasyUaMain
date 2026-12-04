@@ -26,11 +26,29 @@ public final class ServerOutageHelper {
     }
 
     /**
-     * Экран «Упс» нужен, когда сеть есть, а сервер не отвечает.
+     * Экран «Упс» — когда сеть на телефоне есть, а до хоста нет соединения
+     * (DNS, отказ, нет маршрута). Таймаут чтения сюда не входит: один медленный
+     * запрос (позиция авто, токен, стоимость) не закрывает живой заказ.
      * Без сети достаточно плашки «нет интернета».
      */
     public static boolean shouldShowOutageScreen(Throwable error, boolean deviceHasNetwork) {
-        return deviceHasNetwork && isServerUnreachable(error);
+        return deviceHasNetwork && isConnectionLoss(error);
+    }
+
+    public static boolean isConnectionLoss(Throwable error) {
+        Throwable current = error;
+        int depth = 0;
+        while (current != null && depth < MAX_CAUSE_DEPTH) {
+            if (current instanceof UnknownHostException
+                    || current instanceof ConnectException
+                    || current instanceof NoRouteToHostException
+                    || current instanceof PortUnreachableException) {
+                return true;
+            }
+            current = current.getCause();
+            depth++;
+        }
+        return false;
     }
 
     public static boolean isServerUnreachable(Throwable error) {

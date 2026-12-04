@@ -101,6 +101,7 @@ import com.taxi.easy.ua.ui.wfp.token.CallbackResponseWfp;
 import com.taxi.easy.ua.ui.wfp.token.CallbackServiceWfp;
 import com.taxi.easy.ua.utils.bottom_sheet.MyBottomSheetGPSFragment;
 import com.taxi.easy.ua.utils.bottom_sheet.MyBottomSheetMessageFragment;
+import com.taxi.easy.ua.utils.auth.SignInLaunchGuard;
 import com.taxi.easy.ua.utils.bugreport.BugReportHelper;
 import com.taxi.easy.ua.utils.centrifugo.CentrifugoManager;
 import com.taxi.easy.ua.utils.connect.NetworkMonitor;
@@ -2630,9 +2631,8 @@ public class MainActivity extends AppCompatActivity implements LandingFragment.L
 
             @Override
             public void onFailure(@NonNull Call<UserFindResponse> call, @NonNull Throwable t) {
-                resultCallback.onResult(false);
                 FirebaseCrashlytics.getInstance().recordException(t);
-                Log.d(TAG, "Ошибка: " + t.getMessage());
+                Log.d(TAG, "Ошибка сети, вход не запускаем: " + t.getMessage());
             }
         });
     }
@@ -2642,8 +2642,21 @@ public class MainActivity extends AppCompatActivity implements LandingFragment.L
         WfpUtils.getCardTokenWfp(city, getApplicationContext());
     }
 
+    private boolean canLaunchSignIn() {
+        return SignInLaunchGuard.canLaunch(
+                getLifecycle().getCurrentState(), isFinishing(), isDestroyed());
+    }
+
     private void startFireBase() {
+        if (!canLaunchSignIn()) {
+            Logger.w(this, TAG, "Sign-in skipped: activity is not started");
+            return;
+        }
         runOnUiThread(() -> {
+            if (!canLaunchSignIn()) {
+                Logger.w(this, TAG, "Sign-in skipped: activity is not started");
+                return;
+            }
             try {
                 Toast.makeText(this, R.string.account_verify, Toast.LENGTH_SHORT).show();
 

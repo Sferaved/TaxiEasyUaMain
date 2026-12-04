@@ -49,6 +49,7 @@ import com.taxi.easy.ua.ui.finish.RouteResponseCancel;
 import com.taxi.easy.ua.ui.keyboard.KeyboardUtils;
 import com.taxi.easy.ua.ui.visicom.VisicomFragment;
 import com.taxi.easy.ua.utils.auth.FirebaseConsentManager;
+import com.taxi.easy.ua.utils.auth.SignInLaunchGuard;
 import com.taxi.easy.ua.utils.bottom_sheet.MyBottomSheetErrorFragment;
 import com.taxi.easy.ua.utils.connect.NetworkUtils;
 import com.taxi.easy.ua.utils.db.DatabaseHelper;
@@ -756,12 +757,28 @@ public class AccountFragment extends Fragment {
         database.close();
     }
 
+    private boolean canLaunchSignIn() {
+        Activity activity = getActivity();
+        boolean finishing = activity != null && activity.isFinishing();
+        boolean destroyed = activity != null && activity.isDestroyed();
+        return SignInLaunchGuard.canLaunch(
+                getLifecycle().getCurrentState(), finishing, destroyed, isAdded());
+    }
+
     private void startFireBase() {
+        if (!canLaunchSignIn()) {
+            Logger.w(context, TAG, "Sign-in skipped: screen is not started");
+            return;
+        }
         Toast.makeText(context, R.string.account_verify, Toast.LENGTH_SHORT).show();
         startSignIn();
     }
 
     private void startSignIn() {
+        if (!canLaunchSignIn()) {
+            Logger.w(context, TAG, "Sign-in skipped: screen is not started");
+            return;
+        }
         try {
             Logger.d(context, TAG, "run: ");
             List<AuthUI.IdpConfig> providers = Collections.singletonList(
