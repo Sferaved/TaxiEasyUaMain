@@ -2,6 +2,8 @@ package com.taxi.easy.ua.utils.worker.utils;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -11,38 +13,41 @@ import androidx.fragment.app.FragmentActivity;
 import com.taxi.easy.ua.R;
 import com.taxi.easy.ua.utils.bottom_sheet.MyBottomSheetErrorFragment;
 import com.taxi.easy.ua.utils.log.Logger;
+import com.taxi.easy.ua.utils.notify.NotificationPermissionPromptPolicy;
 
 public class PushPermissionChecker {
     private static final String TAG = "PushPermissionChecker";
     private static final String PREFS_NAME = "push_permission_prefs";
     private static final String LAST_CHECK_KEY = "last_check_time";
-    private static final long ONE_DAY_MILLIS = 24 * 60 * 60 * 1000; // 1 день
 
     /**
-     * Проверяет разрешения на уведомления и открывает системное окно, если они отключены
-     * (не чаще 1 раза в день).
+     * Своё окно «разрешите уведомления» — не чаще раза в день и не в тот же день,
+     * когда Android уже показал системный запрос (Android 13+).
      */
     public static void checkAndRequestPushPermission(Context context) {
         Logger.d(context, TAG, "Запуск проверки разрешений на push-уведомления");
 
-        if (areNotificationsEnabled(context)) {
-            Logger.d(context, TAG, "Уведомления уже включены — проверка завершена");
-            return;
-        }
-
+        long now = System.currentTimeMillis();
         long lastCheck = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .getLong(LAST_CHECK_KEY, 0);
+        SharedPreferences appPrefs = context.getSharedPreferences(
+                NotificationPermissionPromptPolicy.PREFS_NAME, Context.MODE_PRIVATE);
 
-        long currentTime = System.currentTimeMillis();
-        if (currentTime - lastCheck < ONE_DAY_MILLIS) {
-            Logger.d(context, TAG, "Менее 24 часов с последней проверки — пропуск");
+        if (!NotificationPermissionPromptPolicy.shouldShowAppSettingsSheet(
+                Build.VERSION.SDK_INT,
+                areNotificationsEnabled(context),
+                appPrefs.getBoolean(NotificationPermissionPromptPolicy.KEY_REQUESTED, false),
+                appPrefs.getLong(NotificationPermissionPromptPolicy.KEY_REQUESTED_AT, 0L),
+                now,
+                lastCheck,
+                NotificationPermissionPromptPolicy.PROMPT_COOLDOWN_MS)) {
+            Logger.d(context, TAG, "Окно приложения не показываем");
             return;
         }
 
-        // Сохраняем время проверки
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
-                .putLong(LAST_CHECK_KEY, currentTime)
+                .putLong(LAST_CHECK_KEY, now)
                 .apply();
 
         Logger.d(context, TAG, "Открытие окна уведомлений");
@@ -68,6 +73,10 @@ public class PushPermissionChecker {
         if (context instanceof FragmentActivity activity) {
             Logger.d(context, TAG, "Контекст — FragmentActivity, показываем BottomSheet");
             new Handler(Looper.getMainLooper()).post(() -> {
+                if (areNotificationsEnabled(context)) {
+                    Logger.d(context, TAG, "Уведомления уже включены — окно не показываем");
+                    return;
+                }
                 String sentNotifyMessage = context.getString(R.string.sentNotifyMessage);
                 MyBottomSheetErrorFragment bottomSheetDialogFragment =
                         new MyBottomSheetErrorFragment(sentNotifyMessage);
@@ -78,6 +87,8 @@ public class PushPermissionChecker {
                 );
                 Logger.d(context, TAG, "BottomSheetErrorFragment показан");
             });
+        } else if (areNotificationsEnabled(context)) {
+            Logger.d(context, TAG, "Уведомления уже включены — окно не показываем");
         } else {
             Logger.d(context, TAG, "Контекст не Activity, запускаем DialogHostActivity");
             Intent intent = new Intent(context, DialogHostActivity.class);

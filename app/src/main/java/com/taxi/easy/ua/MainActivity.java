@@ -112,6 +112,7 @@ import com.taxi.easy.ua.utils.model.ExecutionStatusViewModel;
 import com.taxi.easy.ua.utils.model.OrderViewModel;
 import com.taxi.easy.ua.utils.network.RetryInterceptor;
 import com.taxi.easy.ua.utils.notify.NotificationHelper;
+import com.taxi.easy.ua.utils.notify.NotificationPermissionPromptPolicy;
 import com.taxi.easy.ua.utils.permissions.UserPermissions;
 import com.taxi.easy.ua.utils.phone_state.PhoneCallHelper;
 import com.taxi.easy.ua.utils.preferences.SharedPreferencesHelper;
@@ -325,8 +326,8 @@ public class MainActivity extends AppCompatActivity implements LandingFragment.L
             }
         }
 
-        if (!sharedPreferencesHelperMain.contains("notification_permission_requested")) {
-            sharedPreferencesHelperMain.saveValue("notification_permission_requested", false);
+        if (!sharedPreferencesHelperMain.contains(NotificationPermissionPromptPolicy.KEY_REQUESTED)) {
+            sharedPreferencesHelperMain.saveValue(NotificationPermissionPromptPolicy.KEY_REQUESTED, false);
         }
 
         constraints = new Constraints.Builder()
@@ -585,13 +586,14 @@ public class MainActivity extends AppCompatActivity implements LandingFragment.L
 
             if (!hasPermission) {
                 // Проверяем, запрашивали ли уже разрешение
-                boolean alreadyRequested = (boolean) sharedPreferencesHelperMain.getValue("notification_permission_requested", false);
+                boolean alreadyRequested = (boolean) sharedPreferencesHelperMain.getValue(
+                        NotificationPermissionPromptPolicy.KEY_REQUESTED, false);
 
                 if (!alreadyRequested) {
                     // Если не запрашивали - запрашиваем
+                    markNotificationRuntimePermissionRequested();
                     ActivityCompat.requestPermissions(this,
                             new String[]{Manifest.permission.POST_NOTIFICATIONS}, 100);
-                    sharedPreferencesHelperMain.saveValue("notification_permission_requested", true);
                 }
 
                 Toast.makeText(this, R.string.notify_perm_toast, Toast.LENGTH_LONG).show();
@@ -3712,12 +3714,22 @@ public class MainActivity extends AppCompatActivity implements LandingFragment.L
             }
         });
     }
+    /** Системный запрос уже показан — своё окно приложения в этот день не открываем. */
+    private void markNotificationRuntimePermissionRequested() {
+        sharedPreferencesHelperMain.getSharedPreferences()
+                .edit()
+                .putBoolean(NotificationPermissionPromptPolicy.KEY_REQUESTED, true)
+                .putLong(NotificationPermissionPromptPolicy.KEY_REQUESTED_AT, System.currentTimeMillis())
+                .apply();
+    }
+
     /**
      * Запрашивает разрешение на уведомления (только один раз после верификации)
      */
     private void requestNotificationPermissionOnce() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            boolean alreadyRequested = (boolean) sharedPreferencesHelperMain.getValue("notification_permission_requested", false);
+            boolean alreadyRequested = (boolean) sharedPreferencesHelperMain.getValue(
+                    NotificationPermissionPromptPolicy.KEY_REQUESTED, false);
 
             if (!alreadyRequested) {
                 boolean hasPermission = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -3726,14 +3738,14 @@ public class MainActivity extends AppCompatActivity implements LandingFragment.L
                 if (!hasPermission) {
                     // Откладываем запрос на 1.5 секунды, чтобы UI успел стабилизироваться
                     new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        markNotificationRuntimePermissionRequested();
                         ActivityCompat.requestPermissions(this,
                                 new String[]{Manifest.permission.POST_NOTIFICATIONS}, 100);
-                        sharedPreferencesHelperMain.saveValue("notification_permission_requested", true);
                         Logger.d(this, TAG, "Запрос разрешения на уведомления отправлен");
                     }, 1500);
                 } else {
                     // Разрешение уже есть, отмечаем как запрошенное
-                    sharedPreferencesHelperMain.saveValue("notification_permission_requested", true);
+                    sharedPreferencesHelperMain.saveValue(NotificationPermissionPromptPolicy.KEY_REQUESTED, true);
                     Logger.d(this, TAG, "Разрешение на уведомления уже есть");
                 }
             }
