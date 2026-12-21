@@ -251,7 +251,7 @@ public class MyBottomSheetErrorFragment extends BottomSheetDialogFragment {
                     textViewInfo.setOnClickListener(v -> dismiss());
                     btn_ok.setText(getString(R.string.order_to_cancel_review));
                     btn_ok.setOnClickListener(v -> {
-                        navController.navigate(R.id.nav_cancel, null, new NavOptions.Builder().setPopUpTo(R.id.nav_visicom, true).build());
+                        openActiveOrdersFromNotice();
                         dismiss();
                     });
                     break;
@@ -703,6 +703,62 @@ public class MyBottomSheetErrorFragment extends BottomSheetDialogFragment {
     private void restoreOrderButtonsAfterNoCardsDismiss() {
         restoreOrderButtonsIfNeeded();
         dismiss();
+    }
+
+    /** Mantis #135: popUpTo(nav_visicom) только если якорь ещё в стеке. */
+    private void openActiveOrdersFromNotice() {
+        NavController controller = currentNavController();
+        if (controller == null) {
+            return;
+        }
+        NavDestination current = controller.getCurrentDestination();
+        int currentId = current != null ? current.getId() : 0;
+        if (!CancelReviewNavigationHelper.shouldNavigate(true, currentId, R.id.nav_cancel)) {
+            return;
+        }
+        boolean visicomOnStack = isDestinationOnBackStack(controller, R.id.nav_visicom);
+        try {
+            navigateToActiveOrders(controller, visicomOnStack);
+        } catch (RuntimeException first) {
+            Logger.e(getActivity(), TAG, "openActiveOrdersFromNotice: " + first.getMessage());
+            try {
+                controller.navigate(R.id.nav_cancel);
+            } catch (RuntimeException ignored) {
+                Logger.e(getActivity(), TAG, "openActiveOrdersFromNotice fallback skipped");
+            }
+        }
+    }
+
+    @Nullable
+    private NavController currentNavController() {
+        if (getActivity() != null) {
+            try {
+                return Navigation.findNavController(requireActivity(), R.id.nav_host_fragment_content_main);
+            } catch (RuntimeException ignored) {
+                // fallback to MainActivity.navController
+            }
+        }
+        return navController;
+    }
+
+    private static boolean isDestinationOnBackStack(@NonNull NavController controller, int destId) {
+        try {
+            controller.getBackStackEntry(destId);
+            return true;
+        } catch (IllegalArgumentException ignored) {
+            return false;
+        }
+    }
+
+    private static void navigateToActiveOrders(@NonNull NavController controller, boolean visicomOnStack) {
+        if (CancelReviewNavigationHelper.shouldPopUpToAnchor(visicomOnStack)) {
+            controller.navigate(
+                    R.id.nav_cancel,
+                    null,
+                    new NavOptions.Builder().setPopUpTo(R.id.nav_visicom, true).build());
+            return;
+        }
+        controller.navigate(R.id.nav_cancel);
     }
 
     private void restoreOrderButtonsIfNeeded() {
