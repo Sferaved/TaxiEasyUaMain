@@ -27,7 +27,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="12dp"
-        android:solidColor="@color/background_color_new"
+        android:solidColor="@color/white"
         app:layout_constraintEnd_toStartOf="@+id/minutePicker"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
@@ -39,7 +39,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="12dp"
-        android:solidColor="@color/background_color_new"
+        android:solidColor="@color/white"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/hourPicker"
         app:layout_constraintTop_toBottomOf="@+id/tvTitle" />

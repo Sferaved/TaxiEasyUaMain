@@ -7,6 +7,7 @@ import android.widget.NumberPicker;
 import androidx.appcompat.widget.AppCompatButton;
 
 import com.taxi.easy.ua.R;
+import com.taxi.easy.ua.utils.ui.NumberPickerContrastHelper;
 
 import java.util.Calendar;
 
@@ -33,6 +34,9 @@ public class CustomDatePickerDialog {
         NumberPicker npYear = dataPickerDialog.findViewById(R.id.npYear);
         NumberPicker npMonth = dataPickerDialog.findViewById(R.id.npMonth);
         NumberPicker npDay = dataPickerDialog.findViewById(R.id.npDay);
+        NumberPickerContrastHelper.applyReadableOnWhiteDialog(npYear, 24f);
+        NumberPickerContrastHelper.applyReadableOnWhiteDialog(npMonth, 24f);
+        NumberPickerContrastHelper.applyReadableOnWhiteDialog(npDay, 24f);
         AppCompatButton okButton = dataPickerDialog.findViewById(R.id.okButton);
         // Установка значений для NumberPicker
         npYear.setMinValue(2024);

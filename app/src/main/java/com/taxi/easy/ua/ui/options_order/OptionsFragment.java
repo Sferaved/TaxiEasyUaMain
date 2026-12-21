@@ -45,6 +45,7 @@ import com.taxi.easy.ua.ui.visicom.VisicomFragment;
 import com.taxi.easy.ua.utils.data.DataArr;
 import com.taxi.easy.ua.utils.log.Logger;
 import com.taxi.easy.ua.utils.sanitizer.InputSanitizerHelper;
+import com.taxi.easy.ua.utils.ui.NumberPickerContrastHelper;
 import com.taxi.easy.ua.utils.ui.ScreenInsetsHelper;
 import com.taxi.easy.ua.utils.worker.InclusiveTransportPreferenceWorker;
 import com.uxcam.UXCam;
@@ -695,16 +696,7 @@ public class OptionsFragment extends Fragment {
     }
 
     private void setNumberPickerTextSize(NumberPicker numberPicker, float textSize) {
-        try {
-            for (int i = 0; i < numberPicker.getChildCount(); i++) {
-                View child = numberPicker.getChildAt(i);
-                if (child instanceof EditText) {
-                    ((EditText) child).setTextSize(textSize);
-                    numberPicker.invalidate();
-                }
-            }
-        } catch (Exception ignored) {
-        }
+        NumberPickerContrastHelper.applyReadableOnWhiteDialog(numberPicker, textSize);
     }
 
     private void updateSelectedTime() {

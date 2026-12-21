@@ -38,6 +38,7 @@ import com.taxi.easy.ua.ui.gallery.GalleryFragment;
 import com.taxi.easy.ua.ui.home.CustomListAdapter;
 import com.taxi.easy.ua.utils.data.DataArr;
 import com.taxi.easy.ua.utils.log.Logger;
+import com.taxi.easy.ua.utils.ui.NumberPickerContrastHelper;
 import com.taxi.easy.ua.utils.to_json_parser.ToJSONParserRetrofit;
 import com.uxcam.UXCam;
 
@@ -368,18 +369,7 @@ public class MyBottomSheetGalleryFragment extends BottomSheetDialogFragment {
 
 
     private void setNumberPickerTextSize(NumberPicker numberPicker, float textSize) {
-        try {
-            // Найти все EditText внутри NumberPicker
-            for (int i = 0; i < numberPicker.getChildCount(); i++) {
-                View child = numberPicker.getChildAt(i);
-                if (child instanceof EditText) {
-                    ((EditText) child).setTextSize(textSize);
-                    numberPicker.invalidate(); // Обновить NumberPicker
-                }
-            }
-        } catch (Exception e) {
-            FirebaseCrashlytics.getInstance().recordException(e);
-        }
+        NumberPickerContrastHelper.applyReadableOnWhiteDialog(numberPicker, textSize);
     }
     // Метод для обновления отображаемой даты
     private void updateSelectedDate(Calendar calendar) {
