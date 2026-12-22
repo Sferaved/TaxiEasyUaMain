@@ -9,11 +9,13 @@
     <!-- Инклюзивность -->
     <LinearLayout
         android:id="@+id/inclusiveLayout"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
+        android:layout_marginEnd="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/komenterinp">
 
@@ -21,16 +23,19 @@
             android:id="@+id/iv_inclusive_icon"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
             android:src="@drawable/ic_inclusive" />
 
         <TextView
             android:id="@+id/tv_inclusive_label"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
             android:fontFamily="@font/regular"
+            android:maxLines="2"
             android:text="@string/inclusive"
             android:textColor="#D9D9D9"
             android:textSize="@dimen/textView_textSize" />
@@ -84,16 +89,18 @@
         app:layout_constraintBottom_toBottomOf="@+id/okButton"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@+id/okButton"
-        android:layout_marginEnd="16dp"
+        android:layout_marginEnd="8dp"
         app:layout_constraintVertical_bias="0.0" />
 
     <TextView
         android:id="@+id/textView4"
-        android:layout_width="80dp"
+        android:layout_width="72dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="8dp"
         android:layout_marginTop="12dp"
+        android:ellipsize="end"
         android:fontFamily="@font/regular"
+        android:maxLines="1"
         android:text="@string/tar"
         android:textColor="#D9D9D9"
         android:textSize="@dimen/textView_textSize"
@@ -106,16 +113,16 @@
 
     <Spinner
         android:id="@+id/list_tariff"
-        android:layout_width="230dp"
+        android:layout_width="0dp"
         android:layout_height="33dp"
+        android:layout_marginStart="8dp"
         android:background="@null"
         android:popupBackground="@color/background_color_new"
         app:layout_constraintBottom_toBottomOf="@+id/textView4"
         app:layout_constraintEnd_toEndOf="@+id/komenterinp"
+        app:layout_constraintStart_toEndOf="@+id/textView4"
         app:layout_constraintTop_toTopOf="@+id/textView4"
-        app:layout_constraintVertical_bias="0.2"
-        app:layout_constraintWidth_max="208dp"
-        app:layout_constraintWidth_percent="0.5" />
+        app:layout_constraintVertical_bias="0.2" />
 
     <ImageButton
         android:id="@+id/shed_down"
@@ -129,11 +136,13 @@
 
     <TextView
         android:id="@+id/textView"
-        android:layout_width="80dp"
+        android:layout_width="72dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="8dp"
         android:layout_marginTop="16dp"
+        android:ellipsize="end"
         android:fontFamily="@font/regular"
+        android:maxLines="1"
         android:text="@string/serve"
         android:textColor="#D9D9D9"
         android:textSize="@dimen/textView_textSize"
@@ -148,22 +157,28 @@
 
     <TextView
         android:id="@+id/tv_selected_time"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
         android:background="@drawable/input"
-        android:ems="10"
+        android:ellipsize="end"
         android:fontFamily="@font/regular"
         android:gravity="center"
         android:inputType="text"
         android:maxLines="1"
-        android:minWidth="88dp"
         android:minHeight="34dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
         android:textAllCaps="true"
         android:textColor="#D9D9D9"
         android:textSize="@dimen/textView_textSize"
+        app:autoSizeMaxTextSize="@dimen/textView_textSize"
+        app:autoSizeMinTextSize="12sp"
+        app:autoSizeStepGranularity="1sp"
+        app:autoSizeTextType="uniform"
         app:layout_constraintBottom_toBottomOf="@+id/textView"
+        app:layout_constraintEnd_toStartOf="@+id/tv_selected_date"
+        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toStartOf="@+id/list_tariff"
         app:layout_constraintTop_toTopOf="@+id/textView"
         app:layout_constraintVertical_bias="1.0" />
@@ -172,23 +187,25 @@
         android:id="@+id/tv_selected_date"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
         android:background="@drawable/input"
-        android:ems="10"
+        android:ellipsize="end"
         android:fontFamily="@font/regular"
         android:gravity="center"
         android:inputType="text"
         android:maxLines="1"
-        android:minWidth="148dp"
         android:minHeight="34dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
         android:textAllCaps="true"
         android:textColor="#D9D9D9"
         android:textSize="@dimen/textView_textSize"
+        app:autoSizeMaxTextSize="@dimen/textView_textSize"
+        app:autoSizeMinTextSize="12sp"
+        app:autoSizeStepGranularity="1sp"
+        app:autoSizeTextType="uniform"
         app:layout_constraintBottom_toBottomOf="@+id/tv_selected_time"
         app:layout_constraintEnd_toEndOf="@+id/komenterinp"
-        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintHorizontal_weight="1.4"
         app:layout_constraintStart_toEndOf="@+id/tv_selected_time"
         app:layout_constraintTop_toTopOf="@+id/tv_selected_time"
         app:layout_constraintVertical_bias="0.0" />
@@ -198,14 +215,18 @@
     <!-- Кнопка "Минус" -->
     <TextView
         android:id="@+id/textView2"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="24dp"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:ellipsize="end"
         android:fontFamily="@font/regular"
+        android:maxLines="1"
         android:text="@string/disc_text"
         android:textColor="#D9D9D9"
         android:textSize="@dimen/textView_textSize"
         app:layout_constraintBottom_toBottomOf="@+id/discinp"
+        app:layout_constraintEnd_toStartOf="@+id/btn_minus"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/discinp" />
 
@@ -213,11 +234,10 @@
         android:id="@+id/komenterinp"
         android:layout_width="0dp"
         android:layout_height="43dp"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="8dp"
         android:layout_marginTop="20dp"
-        android:layout_marginEnd="16dp"
+        android:layout_marginEnd="8dp"
         android:background="@drawable/input"
-        android:ems="10"
         android:fontFamily="@font/regular"
         android:hint="@string/coment"
         android:inputType="textCapSentences|textAutoCorrect"
@@ -253,12 +273,12 @@
 
     <EditText
         android:id="@+id/discinp"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="40dp"
-
+        android:layout_marginStart="4dp"
         android:layout_marginTop="16dp"
+        android:layout_marginEnd="4dp"
         android:background="@drawable/input"
-        android:ems="10"
         android:fontFamily="@font/regular"
         android:inputType="numberSigned"
         android:textAlignment="center"
@@ -269,8 +289,7 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/btn_minus"
         app:layout_constraintTop_toBottomOf="@+id/tv_selected_date"
-        app:layout_constraintWidth_max="80dp"
-        app:layout_constraintWidth_percent="0.15" />
+        app:layout_constraintWidth_max="80dp" />
 
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btn_plus"
